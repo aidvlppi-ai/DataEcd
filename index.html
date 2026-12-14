@@ -38,7 +38,7 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Notifikasi Toast / Message Box (Menggantikan alert) -->
+    <!-- Notifikasi Toast / Message Box -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal Pengesahan Padam / Reset -->
@@ -71,7 +71,12 @@
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-usim-gold/20 text-usim-gold border border-usim-gold/40">LAMPIRAN II • DATA ECD</span>
                             <span class="text-xs text-slate-300 hidden sm:inline">2024 – JAN 2026</span>
-                    <!-- Status Sambungan Google Sheet & Penukar Mod -->
+                        </div>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white mt-0.5">Program Pembangunan Awal Karier Akademia USIM</h1>
+                    </div>
+                </div>
+
+                <!-- Status Dwi-Storan, Google Sheet Global & Penukar Mod -->
                 <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
                     <div id="firebaseSyncBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-indigo-950/80 text-indigo-300 border border-indigo-400/30" title="Auto-Sandaran Dwi-Storan: Firestore + Realtime DB">
                         <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
@@ -91,7 +96,7 @@
                         <button id="btnModeAdmin" onclick="switchMode('admin')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
                             <i class="fa-solid fa-chart-pie"></i>
                             <span>Mod Admin (Pantau)</span>
-                            <span id="adminBadgeCount" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-usim-gold text-slate-900 font-bold">5</span>
+                            <span id="adminBadgeCount" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-usim-gold text-slate-900 font-bold">0</span>
                         </button>
                     </div>
                 </div>
@@ -99,7 +104,7 @@
         </div>
     </header>
 
-    <!-- Modal Tetapan URL Google Apps Script -->
+    <!-- Modal Tetapan URL Google Apps Script Global -->
     <div id="sheetConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div class="flex items-center justify-between mb-4">
@@ -190,7 +195,7 @@
                 </div>
             </div>
 
-            <!-- Banner Status Mod Kemaskini (jika mengedit rekod sedia ada) -->
+            <!-- Banner Status Mod Kemaskini -->
             <div id="editModeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 text-amber-800 text-sm">
                     <i class="fa-solid fa-pen-ruler text-amber-600"></i>
@@ -547,7 +552,7 @@
                 </div>
             </div>
 
-            <!-- Analisis Rumusan 16 Kursus (Membaiki Baris 12-14 Excel Asal) -->
+            <!-- Analisis Rumusan 16 Kursus -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -602,17 +607,12 @@
         // 1. DEFINISI 16 MODUL LATIHAN MENGIKUT EXCEL (KOLUM P - AE)
         // =========================================================================
         const COURSES_CONFIG = [
-            // FASA 1: ASAS (1 TAHUN) - ORIENTASI
             { id: 'c1', col: 'P', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Sesi Onboarding SIANA', hours: 3, organizer: 'Jabatan Pendaftar', allowCovidExempt: true },
             { id: 'c2', col: 'Q', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Kursus Onboarding SIANA', hours: 12, organizer: 'Jabatan Pendaftar', allowCovidExempt: true },
             { id: 'c3', col: 'R', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Kursus Grooming SIANA', hours: 12, organizer: 'Jabatan Pendaftar' },
-
-            // FASA 2: PEMBANGUNAN (1-3 TAHUN) - PENGESAHAN DALAM PERKHIDMATAN
             { id: 'c4', col: 'S', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Program Transformasi Minda', hours: 40, organizer: 'Jabatan Pendaftar' },
             { id: 'c5', col: 'T', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Kursus Asas Pengajaran dan Pembelajaran (Berteraskan iNAQ)', hours: 35, organizer: 'Jabatan Pendaftar' },
             { id: 'c6', col: 'U', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Kursus Induksi Penyelidikan dan Inovasi', hours: 6, organizer: 'Jabatan Pendaftar' },
-
-            // FASA 3: PENGUKUHAN (1-5 TAHUN) - PENGUKUHAN KERJAYA
             { id: 'c7', col: 'V', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus OBE dan iNAQ', hours: 12, organizer: 'CETL' },
             { id: 'c8', col: 'W', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus Personal Tutelage', hours: 3, organizer: 'CETL' },
             { id: 'c9', col: 'X', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus Penyeliaan Siswazah', hours: 3, organizer: 'PPA' },
@@ -880,7 +880,7 @@
         function setupFirebaseListeners() {
             if (!currentUserAuth || !db) return;
 
-            // 1. Pendengar Masa Nyata untuk Konfigurasi URL Google Apps Script Global (RULE 1: Laluan Awam)
+            // 1. Pendengar Masa Nyata untuk Konfigurasi URL Google Apps Script Global
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'google_sheet_config');
             onSnapshot(configDocRef, async (docSnap) => {
                 if (docSnap.exists()) {
@@ -906,7 +906,7 @@
                 console.error('Ralat pendengar konfigurasi Firestore:', error);
             });
 
-            // 2. Sandaran Sekunder Konfigurasi di Realtime Database (jika tersedia)
+            // 2. Sandaran Sekunder Konfigurasi di Realtime Database
             if (rtdb) {
                 const rtdbConfigRef = ref(rtdb, `artifacts/${appId}/public/data/app_config/google_sheet_config`);
                 onValue(rtdbConfigRef, (snapshot) => {
@@ -920,7 +920,7 @@
                 }, (err) => console.warn('RTDB Config Listener:', err));
             }
 
-            // 3. Pendengar Masa Nyata untuk Koleksi Rekod Staf (RULE 1 & RULE 2: Tiada orderBy/where majmuk)
+            // 3. Pendengar Masa Nyata untuk Koleksi Rekod Staf
             const recordsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'ecd_staff_records');
             onSnapshot(recordsColRef, (querySnapshot) => {
                 const fetched = [];
@@ -933,7 +933,6 @@
                     });
                 });
 
-                // Susun di memori JavaScript mengikut masa kemaskini terkini atau No. Staf
                 fetched.sort((a, b) => (b.sortTimestamp || 0) - (a.sortTimestamp || 0));
 
                 staffRecords = fetched;
@@ -953,11 +952,9 @@
                 sortTimestamp: recordObj.sortTimestamp || Date.now()
             };
 
-            // Storan 1: Cloud Firestore
             const fsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ecd_staff_records', cleanRecord.id);
             const fsPromise = setDoc(fsDocRef, cleanRecord, { merge: true });
 
-            // Storan 2: Firebase Realtime Database (Auto-Sandaran)
             let rtdbPromise = Promise.resolve();
             if (rtdb) {
                 const rtdbRecordRef = ref(rtdb, `artifacts/${appId}/public/data/ecd_staff_records/${cleanRecord.id}`);
@@ -1041,11 +1038,9 @@
             };
 
             try {
-                // Simpan ke Firestore Global Config
                 const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'google_sheet_config');
                 await setDoc(configDocRef, configPayload, { merge: true });
 
-                // Auto-Sandaran ke Realtime Database
                 if (rtdb) {
                     const rtdbConfigRef = ref(rtdb, `artifacts/${appId}/public/data/app_config/google_sheet_config`);
                     await rtdbSet(rtdbConfigRef, configPayload);
@@ -1094,7 +1089,6 @@
                 const result = await response.json();
 
                 if (result.status === 'success' && Array.isArray(result.records)) {
-                    // Segerakkan & sandarkan setiap rekod daripada Google Sheet ke Dwi-Storan Firebase
                     const syncPromises = result.records.map((rec, idx) => {
                         const normalizedRec = {
                             ...rec,
@@ -1174,19 +1168,16 @@
             const str = String(dateVal).trim();
             if (!str) return '';
 
-            // Format YYYY-MM-DD atau ISO timestamp (cth: 2024-02-01T00:00:00.000Z)
             const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
             if (isoMatch) {
                 return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
             }
 
-            // Format DD/MM/YYYY atau DD-MM-YYYY
             const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (dmyMatch) {
                 return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
             }
 
-            // Cuba parse menggunakan objek Date jika format lain
             const parsed = new Date(str);
             if (!isNaN(parsed.getTime())) {
                 const y = parsed.getFullYear();
@@ -1196,6 +1187,16 @@
             }
 
             return '';
+        }
+
+        function formatDisplayDMY(dateVal) {
+            const iso = normalizeToInputDate(dateVal);
+            if (!iso) return dateVal || '-';
+            const parts = iso.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return iso;
         }
 
         function parseLocalDate(dateStr) {
@@ -1477,7 +1478,6 @@
             const noStaf = document.getElementById('noStaf').value.trim().toUpperCase();
             const namaStaf = document.getElementById('namaStaf').value.trim().toUpperCase();
 
-            // Semak jika No. Staf sudah wujud semasa pendaftaran baharu
             const duplicate = staffRecords.find(r => r.noStaf === noStaf && r.id !== recordId);
             if (duplicate) {
                 showToast(`No. Staf ${noStaf} (${duplicate.namaStaf}) sudah wujud! Sila guna carian "Muat Rekod" untuk kemaskini.`, 'error');
@@ -1533,10 +1533,8 @@
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan ke Sheet & Awan...</span>';
 
             try {
-                // 1. Auto-sandaran terus ke Dwi-Storan Firebase (Firestore + Realtime DB)
                 await backupRecordToDualStorage(payload);
 
-                // 2. Hantar ke Google Sheet jika URL global telah ditetapkan
                 if (gasWebAppUrl) {
                     const cloudRes = await pushActionToGoogleSheet({ action: 'save', record: payload });
                     if (!cloudRes.ok) {
@@ -1675,7 +1673,6 @@
         }
 
         function renderAdminDashboard() {
-            // 1. Kira KPI Keseluruhan
             const totalStaff = staffRecords.length;
             let sumPct = 0;
             let completedAll = 0;
@@ -1708,7 +1705,6 @@
             document.getElementById('kpiPhase2').textContent = phase2;
             document.getElementById('kpiPhase3').textContent = phase3;
 
-            // 2. Tapis & Papar Jadual Utama Staf
             const searchQ = document.getElementById('adminSearchInput').value.trim().toUpperCase();
             const deptFilter = document.getElementById('adminFilterDept').value;
             const statusFilter = document.getElementById('adminFilterStatus').value;
@@ -1738,24 +1734,22 @@
                 tbody.innerHTML = filtered.map((rec, idx) => {
                     const stats = getStaffCourseStats(rec);
                     const dur = computeDurationDetails(rec.tarikhLaporDiri);
+                    const cleanLaporDiri = formatDisplayDMY(rec.tarikhLaporDiri);
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3.5 px-4 font-medium text-slate-500">${idx + 1}</td>
                             <td class="py-3.5 px-4">
-                                ${stats.statusObj.isCompleted
-                                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${stats.statusObj.badgeClass}"><i class="fa-solid fa-certificate text-emerald-600"></i> ${stats.statusObj.label}</span>`
-                                    : `<span class="text-xs text-slate-400">-</span>`
-                                }
+                                <div class="font-bold text-slate-900 text-xs sm:text-sm">${rec.namaStaf}</div>
+                                <div class="text-xs font-semibold text-usim-teal">${rec.noStaf} <span class="text-slate-400 font-normal">• ${rec.tarafJawatan}</span></div>
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 mb-0.5">${rec.jabatanHakiki}</span>
                                 <div class="text-xs text-slate-600">${rec.jawatanHakiki}</div>
                                 <div class="text-[11px] text-slate-400">${rec.bidang}</div>
                             </td>
-                            <td class="py-3.5 px-4">
-                                <div class="text-xs font-semibold text-slate-800">${rec.tarikhLaporDiri}</div>
-                                <div class="text-xs text-usim-teal font-medium">${dur.text}</div>
-                                <div class="text-[10px] text-slate-400">${dur.phase}</div>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <div class="text-xs font-bold text-slate-800">${cleanLaporDiri}</div>
+                                <div class="text-xs text-usim-teal font-medium mt-0.5">${dur.text || '-'}</div>
                             </td>
                             <td class="py-3.5 px-4 w-44">
                                 <div class="flex items-center justify-between text-xs mb-1">
@@ -1767,9 +1761,10 @@
                                 </div>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${stats.statusObj.badgeClass}">
-                                    ${stats.statusObj.label}
-                                </span>
+                                ${stats.statusObj.isCompleted
+                                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${stats.statusObj.badgeClass}"><i class="fa-solid fa-certificate text-emerald-600"></i> ${stats.statusObj.label}</span>`
+                                    : `<span class="text-xs text-slate-400">-</span>`
+                                }
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="text-xs font-medium text-slate-700">${rec.updatedBy || '-'}</div>
@@ -1788,7 +1783,6 @@
                 }).join('');
             }
 
-            // 3. Papar Rumusan 16 Kursus
             renderCourseSummaryMatrix();
         }
 
@@ -1848,7 +1842,6 @@
                 return;
             }
 
-            // Pengepala mengikut urutan kolum B hingga AF dalam KK4 - Clean.xlsx
             const headers = [
                 'BIL.', 'NO. STAF', 'NAMA', 'JAWATAN HAKIKI', 'JABATAN HAKIKI', 'BIDANG', 'TARAF JAWATAN',
                 'TARIKH LAPOR DIRI', 'TEMPOH PERKHIDMATAN', 'TARIKH LAHIR', 'UMUR', 'STATUS PERKHIDMATAN', 'JANTINA', 'WARGANEGARA',
@@ -1892,7 +1885,6 @@
                 ];
             });
 
-            // Baris Rumusan (Membaiki Baris 12 & 13 Excel Asal)
             const hadirSummaryRow = new Array(14).fill('');
             hadirSummaryRow[2] = 'JUMLAH HADIR / DIKECUALIKAN';
             const belumSummaryRow = new Array(14).fill('');
@@ -1920,7 +1912,6 @@
                 belumSummaryRow
             ].map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 
-            // Tambah UTF-8 BOM supaya Excel membaca aksara dengan sempurna
             const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
