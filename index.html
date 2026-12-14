@@ -38,7 +38,7 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Notifikasi Toast / Message Box -->
+    <!-- Notifikasi Toast / Message Box (Menggantikan alert) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal Pengesahan Padam / Reset -->
@@ -55,6 +55,95 @@
                 <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
                 <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">Ya, Teruskan</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Log Masuk Mod Admin (Kata Laluan Disahkan Melalui Google Sheet) -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-usim-navy text-usim-gold flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-lock text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Pengesahan Akses Mod Admin</h3>
+                        <p class="text-xs text-slate-500">Masukkan kata laluan pentadbir (disimpan di Google Sheet)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">KATA LALUAN ADMIN</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" required placeholder="Masukkan kata laluan..." class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('adminPasswordInput', 'toggleAdminPwdIcon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="toggleAdminPwdIcon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <p id="adminLoginError" class="hidden text-xs font-medium text-red-600 mt-1.5"><i class="fa-solid fa-circle-exclamation mr-1"></i><span>Kata laluan tidak sah.</span></p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 leading-relaxed">
+                    <i class="fa-solid fa-circle-info text-usim-teal mr-1"></i>
+                    Kata laluan disemak terus daripada helaian <strong>Tetapan_Admin</strong> dalam Google Sheet anda. Kata laluan lalai permulaan: <code class="px-1.5 py-0.5 bg-slate-200 text-slate-800 rounded font-mono font-bold">USIM2026</code>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" id="adminLoginSubmitBtn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-usim-navy hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span>Masuk Mod Admin</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tukar Kata Laluan Admin (Simpan Terus ke Google Sheet) -->
+    <div id="changePasswordModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-key text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Tukar Kata Laluan Admin</h3>
+                        <p class="text-xs text-slate-500">Kemas kini kata laluan terus ke Google Sheet</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleChangePasswordSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">KATA LALUAN SEMASA</label>
+                    <input type="password" id="currentAdminPwdInput" required placeholder="Taip kata laluan semasa..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">KATA LALUAN BAHARU</label>
+                    <input type="password" id="newAdminPwdInput" required minlength="4" placeholder="Minimum 4 aksara..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">SAHKAN KATA LALUAN BAHARU</label>
+                    <input type="password" id="confirmNewAdminPwdInput" required minlength="4" placeholder="Ulang kata laluan baharu..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" id="saveNewPwdBtn" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan ke Google Sheet</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -76,83 +165,23 @@
                     </div>
                 </div>
 
-                <!-- Status Dwi-Storan, Google Sheet Global & Penukar Mod -->
+                <!-- Status Sambungan Google Sheet & Penukar Mod -->
                 <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-                    <div id="firebaseSyncBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-indigo-950/80 text-indigo-300 border border-indigo-400/30" title="Auto-Sandaran Dwi-Storan: Firestore + Realtime DB">
-                        <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
-                        <span id="firebaseSyncText">Dwi-Storan Aktif</span>
-                    </div>
-
-                    <button type="button" onclick="openSheetConfigModal()" id="sheetStatusBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-amber-300 border border-amber-400/30 transition" title="Tetapan Pautan Google Sheet Global (Firebase)">
-                        <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="sheetStatusText">Menyemak Pautan Awan...</span>
-                    </button>
-
                     <div class="flex items-center bg-slate-900/60 p-1 rounded-xl border border-white/10">
                         <button id="btnModeUser" onclick="switchMode('user')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-usim-teal text-white shadow">
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>Mod Pengguna (Entry)</span>
                         </button>
                         <button id="btnModeAdmin" onclick="switchMode('admin')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
-                            <i class="fa-solid fa-chart-pie"></i>
+                            <i id="adminModeLockIcon" class="fa-solid fa-lock text-usim-gold"></i>
                             <span>Mod Admin (Pantau)</span>
-                            <span id="adminBadgeCount" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-usim-gold text-slate-900 font-bold">0</span>
+                            <span id="adminBadgeCount" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-usim-gold text-slate-900 font-bold">5</span>
                         </button>
                     </div>
                 </div>
             </div>
         </div>
     </header>
-
-    <!-- Modal Tetapan URL Google Apps Script Global -->
-    <div id="sheetConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-table text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Sambungan Google Sheet Global (Firebase)</h3>
-                        <p class="text-xs text-slate-500">URL disimpan di awan & dikongsi automatik ke semua peranti pengguna</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSheetConfigModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4 text-xs text-slate-600">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-                    <p class="font-semibold text-slate-800">Langkah Ringkas Pemasangan:</p>
-                    <ol class="list-decimal list-inside space-y-1 text-slate-600">
-                        <li>Buka Google Sheet anda &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
-                        <li>Tampal kod <strong>Code.gs</strong> dan klik <strong>Deploy &gt; New deployment &gt; Web app</strong>.</li>
-                        <li>Tetapkan <em>Execute as:</em> <strong>Me</strong> dan <em>Who has access:</em> <strong>Anyone</strong>.</li>
-                        <li>Salin <strong>Web App URL</strong> dan tampal di ruangan bawah ini (kekal untuk semua pengguna):</li>
-                    </ol>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1.5">GOOGLE APPS SCRIPT WEB APP URL (GLOBAL)</label>
-                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                </div>
-                <div id="configAuditInfo" class="text-[11px] text-slate-400 italic"></div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-6 pt-4 border-t border-slate-100">
-                <button type="button" onclick="disconnectGoogleSheet()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">
-                    Padam Pautan Global
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeSheetConfigModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
-                    <button type="button" onclick="saveGoogleSheetUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm">
-                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan ke Awan & Tarik Data
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Kandungan Utama -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -195,7 +224,7 @@
                 </div>
             </div>
 
-            <!-- Banner Status Mod Kemaskini -->
+            <!-- Banner Status Mod Kemaskini (jika mengedit rekod sedia ada) -->
             <div id="editModeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 text-amber-800 text-sm">
                     <i class="fa-solid fa-pen-ruler text-amber-600"></i>
@@ -427,11 +456,14 @@
                     <p class="text-xs text-slate-500 mt-0.5">Pantau pengisian data staf daripada semua fakulti/PTJ dan jana rumusan kehadiran 16 kursus.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openChangePasswordModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5" title="Tukar Kata Laluan Admin di Google Sheet">
+                        <i class="fa-solid fa-key"></i> Tukar Password
+                    </button>
+                    <button onclick="lockAdminMode()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition flex items-center gap-1.5" title="Kunci semula Mod Admin">
+                        <i class="fa-solid fa-lock"></i> Kunci Admin
+                    </button>
                     <button onclick="syncFromGoogleSheet(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-usim-teal border border-teal-200 transition flex items-center gap-1.5" title="Tarik data terkini dari Google Sheet">
                         <i class="fa-solid fa-arrows-rotate"></i> Tarik Data Sheet
-                    </button>
-                    <button onclick="restoreSampleData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="Muat semula 5 rekod contoh">
-                        <i class="fa-solid fa-rotate-left"></i> Data Contoh
                     </button>
                     <button onclick="clearAllRecordsPrompt()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-trash-can"></i> Kosongkan Data
@@ -552,7 +584,7 @@
                 </div>
             </div>
 
-            <!-- Analisis Rumusan 16 Kursus -->
+            <!-- Analisis Rumusan 16 Kursus (Membaiki Baris 12-14 Excel Asal) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -593,26 +625,26 @@
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div>Sistem Pemantauan Pembangunan Awal Karier Akademia (ECD) • Universiti Sains Islam Malaysia (USIM)</div>
-            <div>Struktur Data: <span class="font-semibold text-slate-700">LAMPIRAN II (KK4 - Clean) • Auto-Sandaran Dwi-Storan</span></div>
+            <div>Struktur Data: <span class="font-semibold text-slate-700">LAMPIRAN II (KK4 - Clean)</span></div>
         </div>
     </footer>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getDatabase, ref, set as rtdbSet, remove as rtdbRemove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
+    <script>
         // =========================================================================
         // 1. DEFINISI 16 MODUL LATIHAN MENGIKUT EXCEL (KOLUM P - AE)
         // =========================================================================
         const COURSES_CONFIG = [
+            // FASA 1: ASAS (1 TAHUN) - ORIENTASI
             { id: 'c1', col: 'P', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Sesi Onboarding SIANA', hours: 3, organizer: 'Jabatan Pendaftar', allowCovidExempt: true },
             { id: 'c2', col: 'Q', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Kursus Onboarding SIANA', hours: 12, organizer: 'Jabatan Pendaftar', allowCovidExempt: true },
             { id: 'c3', col: 'R', phase: 'ASAS (1 Tahun)', phaseCategory: 'Orientasi', name: 'Kursus Grooming SIANA', hours: 12, organizer: 'Jabatan Pendaftar' },
+
+            // FASA 2: PEMBANGUNAN (1-3 TAHUN) - PENGESAHAN DALAM PERKHIDMATAN
             { id: 'c4', col: 'S', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Program Transformasi Minda', hours: 40, organizer: 'Jabatan Pendaftar' },
             { id: 'c5', col: 'T', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Kursus Asas Pengajaran dan Pembelajaran (Berteraskan iNAQ)', hours: 35, organizer: 'Jabatan Pendaftar' },
             { id: 'c6', col: 'U', phase: 'PEMBANGUNAN (1–3 Tahun)', phaseCategory: 'Pengesahan Dalam Perkhidmatan', name: 'Kursus Induksi Penyelidikan dan Inovasi', hours: 6, organizer: 'Jabatan Pendaftar' },
+
+            // FASA 3: PENGUKUHAN (1-5 TAHUN) - PENGUKUHAN KERJAYA
             { id: 'c7', col: 'V', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus OBE dan iNAQ', hours: 12, organizer: 'CETL' },
             { id: 'c8', col: 'W', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus Personal Tutelage', hours: 3, organizer: 'CETL' },
             { id: 'c9', col: 'X', phase: 'PENGUKUHAN (1–5 Tahun)', phaseCategory: 'Pengukuhan Kerjaya', name: 'Kursus Penyeliaan Siswazah', hours: 3, organizer: 'PPA' },
@@ -626,7 +658,7 @@
         ];
 
         // =========================================================================
-        // 2. DATA CONTOH REALISTIK STAF AKADEMIK USIM
+        // 2. DATA CONTOH REALISTIK STAF AKADEMIK USIM (UNTUK PREVIEW SEGERA)
         // =========================================================================
         const SAMPLE_RECORDS = [
             {
@@ -801,328 +833,109 @@
             }
         ];
 
-        // =========================================================================
-        // 3. KONFIGURASI FIREBASE (FIRESTORE + REALTIME DATABASE DWI-STORAN)
-        // =========================================================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'usim-ecd-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const STORAGE_KEY = 'usim_ecd_lampiran2_records_v1';
+        const ADMIN_PWD_CACHE_KEY = 'usim_ecd_admin_pwd_cache_v1';
+        const DEFAULT_ADMIN_PASSWORD = 'USIM2026';
 
-        let app = null;
-        let auth = null;
-        let db = null;
-        let rtdb = null;
-        let currentUserAuth = null;
+        // =========================================================================
+        // TETAPAN URL KEKAL (HARDCODE) UNTUK SEMUA PERANTI
+        // =========================================================================
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby5webUEuFjtVontLuujtAwjEcXtqrm2EUjNKw2lXRms7aBfMqVGE6q5-nLT9A7Hk3JYg/exec';
 
         let staffRecords = [];
-        let gasWebAppUrl = '';
-        let configMetadata = { updatedBy: '', updatedAt: '' };
-        let initialSheetSynced = false;
+        const gasWebAppUrl = DEFAULT_GAS_URL;
+        let isAdminAuthenticated = false;
+        let cachedAdminPassword = localStorage.getItem(ADMIN_PWD_CACHE_KEY) || DEFAULT_ADMIN_PASSWORD;
 
+        // =========================================================================
+        // 3. INISIALISASI, PENYIMPANAN & INTEGRASI GOOGLE SHEET (APPS SCRIPT)
+        // =========================================================================
         async function initApp() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    staffRecords = JSON.parse(saved);
+                } catch (e) {
+                    staffRecords = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
+                }
+            } else {
+                staffRecords = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
+                saveToStorage();
+            }
+
             renderTrainingFormPhases();
             updateAdminBadge();
             updateLiveFormSummary();
             renderAdminDashboard();
 
-            if (!firebaseConfig) {
-                staffRecords = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
-                updateAdminBadge();
-                renderAdminDashboard();
-                updateSheetConnectionUI();
-                return;
-            }
-
-            try {
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                try {
-                    if (firebaseConfig.databaseURL) {
-                        rtdb = getDatabase(app);
-                    }
-                } catch (rtdbErr) {
-                    console.warn('Realtime Database tidak dikonfigurasi dalam projek ini:', rtdbErr);
-                }
-
-                // RULE 3: Sahkan identiti pengguna dahulu sebelum sebarang operasi pangkalan data
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        currentUserAuth = user;
-                        updateDualStorageBadge(true);
-                        setupFirebaseListeners();
-                    }
-                });
-            } catch (err) {
-                console.error('Firebase Init Error:', err);
-                updateDualStorageBadge(false);
-                showToast('Gagal menyambung ke pelayan Firebase. Sila muat semula halaman.', 'error');
-            }
-        }
-
-        function updateDualStorageBadge(isOnline) {
-            const badge = document.getElementById('firebaseSyncBadge');
-            const text = document.getElementById('firebaseSyncText');
-            if (!badge) return;
-            badge.classList.remove('hidden');
-            if (isOnline) {
-                text.textContent = rtdb ? 'Firestore + RTDB Aktif' : 'Firestore Awan Aktif';
-            } else {
-                text.textContent = 'Awan Terputus';
-            }
-        }
-
-        function setupFirebaseListeners() {
-            if (!currentUserAuth || !db) return;
-
-            // 1. Pendengar Masa Nyata untuk Konfigurasi URL Google Apps Script Global
-            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'google_sheet_config');
-            onSnapshot(configDocRef, async (docSnap) => {
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    const newUrl = (data.gasWebAppUrl || '').trim();
-                    configMetadata = {
-                        updatedBy: data.updatedBy || 'Admin',
-                        updatedAt: data.updatedAt || ''
-                    };
-                    const urlChanged = newUrl && newUrl !== gasWebAppUrl;
-                    gasWebAppUrl = newUrl;
-                    updateSheetConnectionUI();
-
-                    if (gasWebAppUrl && (!initialSheetSynced || urlChanged)) {
-                        initialSheetSynced = true;
-                        await syncFromGoogleSheet(false);
-                    }
-                } else {
-                    gasWebAppUrl = '';
-                    updateSheetConnectionUI();
-                }
-            }, (error) => {
-                console.error('Ralat pendengar konfigurasi Firestore:', error);
-            });
-
-            // 2. Sandaran Sekunder Konfigurasi di Realtime Database
-            if (rtdb) {
-                const rtdbConfigRef = ref(rtdb, `artifacts/${appId}/public/data/app_config/google_sheet_config`);
-                onValue(rtdbConfigRef, (snapshot) => {
-                    if (!gasWebAppUrl && snapshot.exists()) {
-                        const val = snapshot.val();
-                        if (val && val.gasWebAppUrl) {
-                            gasWebAppUrl = val.gasWebAppUrl;
-                            updateSheetConnectionUI();
-                        }
-                    }
-                }, (err) => console.warn('RTDB Config Listener:', err));
-            }
-
-            // 3. Pendengar Masa Nyata untuk Koleksi Rekod Staf
-            const recordsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'ecd_staff_records');
-            onSnapshot(recordsColRef, (querySnapshot) => {
-                const fetched = [];
-                querySnapshot.forEach((docItem) => {
-                    const d = docItem.data();
-                    fetched.push({
-                        ...d,
-                        id: docItem.id,
-                        courses: typeof d.courses === 'string' ? JSON.parse(d.courses) : (d.courses || {})
-                    });
-                });
-
-                fetched.sort((a, b) => (b.sortTimestamp || 0) - (a.sortTimestamp || 0));
-
-                staffRecords = fetched;
-                updateAdminBadge();
-                renderAdminDashboard();
-            }, (error) => {
-                console.error('Ralat pendengar rekod Firestore:', error);
-            });
-        }
-
-        // Fungsi Auto-Sandaran Dwi-Storan (Firestore + Realtime Database)
-        async function backupRecordToDualStorage(recordObj) {
-            if (!currentUserAuth || !db) return;
-
-            const cleanRecord = {
-                ...recordObj,
-                sortTimestamp: recordObj.sortTimestamp || Date.now()
-            };
-
-            const fsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ecd_staff_records', cleanRecord.id);
-            const fsPromise = setDoc(fsDocRef, cleanRecord, { merge: true });
-
-            let rtdbPromise = Promise.resolve();
-            if (rtdb) {
-                const rtdbRecordRef = ref(rtdb, `artifacts/${appId}/public/data/ecd_staff_records/${cleanRecord.id}`);
-                rtdbPromise = rtdbSet(rtdbRecordRef, cleanRecord);
-            }
-
-            await Promise.all([fsPromise, rtdbPromise]);
-        }
-
-        async function deleteRecordFromDualStorage(recordId) {
-            if (!currentUserAuth || !db) return;
-
-            const fsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ecd_staff_records', recordId);
-            const fsPromise = deleteDoc(fsDocRef);
-
-            let rtdbPromise = Promise.resolve();
-            if (rtdb) {
-                const rtdbRecordRef = ref(rtdb, `artifacts/${appId}/public/data/ecd_staff_records/${recordId}`);
-                rtdbPromise = rtdbRemove(rtdbRecordRef);
-            }
-
-            await Promise.all([fsPromise, rtdbPromise]);
-        }
-
-        function updateSheetConnectionUI() {
-            const btn = document.getElementById('sheetStatusBtn');
-            const dot = document.getElementById('sheetStatusDot');
-            const txt = document.getElementById('sheetStatusText');
-
+            // Jika Web App URL telah dikonfigurasi, tarik data terkini dari Google Sheet
             if (gasWebAppUrl) {
-                btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-400/40 transition';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                txt.textContent = 'Google Sheet Global Aktif';
-            } else {
-                btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-amber-300 border border-amber-400/30 transition';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                txt.textContent = 'Set Pautan Google Sheet';
-            }
-        }
-
-        function openSheetConfigModal() {
-            document.getElementById('gasUrlInput').value = gasWebAppUrl;
-            const auditEl = document.getElementById('configAuditInfo');
-            if (gasWebAppUrl && configMetadata.updatedBy) {
-                auditEl.textContent = `Dikemaskini di awan oleh ${configMetadata.updatedBy} pada ${configMetadata.updatedAt}`;
-            } else {
-                auditEl.textContent = 'Belum ada pautan global ditetapkan dalam pangkalan data awan.';
-            }
-            const modal = document.getElementById('sheetConfigModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSheetConfigModal() {
-            const modal = document.getElementById('sheetConfigModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function saveGoogleSheetUrl() {
-            if (!currentUserAuth || !db) {
-                showToast('Sila tunggu sambungan awan selesai dimuatkan.', 'warning');
-                return;
-            }
-            const urlVal = document.getElementById('gasUrlInput').value.trim();
-            if (!urlVal || !urlVal.startsWith('https://script.google.com/')) {
-                showToast('Sila masukkan pautan Web App Google Apps Script yang sah (https://script.google.com/...).', 'error');
-                return;
-            }
-
-            const adminName = document.getElementById('currentUserInput').value.trim() || 'Admin Sistem';
-            const nowStr = new Date().toLocaleString('ms-MY', {
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit'
-            });
-
-            const configPayload = {
-                gasWebAppUrl: urlVal,
-                updatedBy: adminName,
-                updatedAt: nowStr
-            };
-
-            try {
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'google_sheet_config');
-                await setDoc(configDocRef, configPayload, { merge: true });
-
-                if (rtdb) {
-                    const rtdbConfigRef = ref(rtdb, `artifacts/${appId}/public/data/app_config/google_sheet_config`);
-                    await rtdbSet(rtdbConfigRef, configPayload);
-                }
-
-                gasWebAppUrl = urlVal;
-                updateSheetConnectionUI();
-                closeSheetConfigModal();
-                showToast('Pautan Google Sheet berjaya disimpan di awan & dikongsi ke semua peranti!', 'success');
-                await syncFromGoogleSheet(true);
-            } catch (err) {
-                console.error('Save Config Error:', err);
-                showToast('Gagal menyimpan pautan ke Firebase: ' + err.message, 'error');
-            }
-        }
-
-        async function disconnectGoogleSheet() {
-            if (!currentUserAuth || !db) return;
-            try {
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_config', 'google_sheet_config');
-                await deleteDoc(configDocRef);
-                if (rtdb) {
-                    const rtdbConfigRef = ref(rtdb, `artifacts/${appId}/public/data/app_config/google_sheet_config`);
-                    await rtdbRemove(rtdbConfigRef);
-                }
-                gasWebAppUrl = '';
-                document.getElementById('gasUrlInput').value = '';
-                updateSheetConnectionUI();
-                closeSheetConfigModal();
-                showToast('Pautan Google Sheet global telah dipadam daripada awan.', 'info');
-            } catch (err) {
-                showToast('Ralat memadam pautan: ' + err.message, 'error');
+                await syncFromGoogleSheet(false);
             }
         }
 
         async function syncFromGoogleSheet(notifyUser = true) {
-            if (!gasWebAppUrl) {
-                if (notifyUser) openSheetConfigModal();
-                return;
-            }
+            if (!gasWebAppUrl) return;
 
-            if (notifyUser) showToast('Menarik data terkini daripada Google Sheet & menyandarkan ke awan...', 'info');
+            if (notifyUser) showToast('Menarik data terkini daripada Google Sheet...', 'info');
 
             try {
-                const response = await fetch(gasWebAppUrl, { method: 'GET' });
-                const result = await response.json();
+                // Tambah parameter masa (t) untuk elak cache & tetapkan redirect: 'follow' untuk Google Apps Script
+                const fetchUrl = `${gasWebAppUrl}${gasWebAppUrl.includes('?') ? '&' : '?'}action=get&t=${Date.now()}`;
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
 
-                if (result.status === 'success' && Array.isArray(result.records)) {
-                    const syncPromises = result.records.map((rec, idx) => {
-                        const normalizedRec = {
-                            ...rec,
-                            id: rec.id || ('rec_' + rec.noStaf),
-                            sortTimestamp: Date.now() - idx
-                        };
-                        return backupRecordToDualStorage(normalizedRec);
-                    });
-                    await Promise.all(syncPromises);
+                const rawText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(rawText);
+                } catch (parseErr) {
+                    throw new Error('Format jawapan Google Sheet tidak sah. Pastikan Web App diakses oleh "Anyone".');
+                }
 
+                // Sokong kedua-dua format { status: 'success', records: [...] } atau array terus
+                const incomingRecords = Array.isArray(result)
+                    ? result
+                    : (Array.isArray(result.records) ? result.records : (Array.isArray(result.data) ? result.data : null));
+
+                if (incomingRecords !== null) {
+                    staffRecords = incomingRecords.map(rec => ({
+                        ...rec,
+                        noStaf: String(rec.noStaf || '').trim().toUpperCase(),
+                        namaStaf: String(rec.namaStaf || '').trim().toUpperCase(),
+                        courses: typeof rec.courses === 'string' ? JSON.parse(rec.courses) : (rec.courses || {})
+                    }));
+                    saveToStorage();
+                    renderAdminDashboard();
                     if (notifyUser) {
-                        showToast(`Berjaya menarik ${result.records.length} rekod dari Google Sheet & disandarkan ke Dwi-Storan.`, 'success');
+                        showToast(`Berjaya menarik ${staffRecords.length} rekod terkini daripada Google Sheet.`, 'success');
                     }
                 } else {
-                    throw new Error(result.message || 'Gagal membaca data daripada Google Sheet.');
+                    throw new Error(result.message || 'Gagal membaca senarai rekod daripada Google Sheet.');
                 }
             } catch (err) {
                 console.error('Sync Error:', err);
                 if (notifyUser) {
-                    showToast('Ralat menarik data Google Sheet. Pastikan akses Web App ditetapkan kepada "Anyone".', 'error');
+                    showToast(`Ralat tarik data: ${err.message}`, 'error');
                 }
             }
         }
 
         async function pushActionToGoogleSheet(payloadObj) {
-            if (!gasWebAppUrl) return { ok: true, cloudOnly: true };
+            if (!gasWebAppUrl) return { ok: true, localOnly: true };
 
             try {
                 const response = await fetch(gasWebAppUrl, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payloadObj)
                 });
-                const result = await response.json();
+                const rawText = await response.text();
+                const result = JSON.parse(rawText);
                 if (result.status !== 'success') {
                     throw new Error(result.message || 'Ralat pelayan Google Sheet.');
                 }
@@ -1133,12 +946,17 @@
             }
         }
 
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(staffRecords));
+            updateAdminBadge();
+        }
+
         function updateAdminBadge() {
             document.getElementById('adminBadgeCount').textContent = staffRecords.length;
         }
 
         // =========================================================================
-        // 4. PENUKARAN PAPARAN MOD (USER ENTRY VS ADMIN DASHBOARD)
+        // 4. PENUKARAN PAPARAN MOD & PENGESAHAN KATA LALUAN ADMIN (GOOGLE SHEET)
         // =========================================================================
         function switchMode(mode) {
             const userSec = document.getElementById('userSection');
@@ -1152,11 +970,197 @@
                 btnUser.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-usim-teal text-white shadow';
                 btnAdmin.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
             } else {
+                // Semak sama ada Admin sudah log masuk dalam sesi ini
+                if (!isAdminAuthenticated) {
+                    openAdminLoginModal();
+                    return;
+                }
                 userSec.classList.add('hidden');
                 adminSec.classList.remove('hidden');
                 btnAdmin.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-usim-teal text-white shadow';
                 btnUser.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
                 renderAdminDashboard();
+            }
+        }
+
+        function openAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            input.value = '';
+            errEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        async function verifyAdminPasswordWithSheet(password) {
+            // Jika Google Sheet disambungkan, semak kata laluan terus dari Google Sheet
+            if (gasWebAppUrl) {
+                try {
+                    const response = await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'verifyAdmin',
+                            password: password
+                        })
+                    });
+                    const data = await response.json();
+
+                    // Pastikan respons datang daripada Code.gs versi baharu yang menyokong verifyAdmin
+                    if (data && data.status === 'success' && typeof data.valid === 'boolean') {
+                        if (data.valid) {
+                            cachedAdminPassword = password;
+                            localStorage.setItem(ADMIN_PWD_CACHE_KEY, password);
+                        }
+                        return { valid: data.valid, source: 'sheet' };
+                    }
+                } catch (err) {
+                    // Abaikan secara senyap jika sambungan terganggu dan guna sandaran tempatan
+                }
+            }
+
+            // Sandaran sekiranya mod tempatan atau Google Apps Script belum dikemaskini ke versi baharu
+            const isValidLocal = password === cachedAdminPassword || password === DEFAULT_ADMIN_PASSWORD;
+            return { valid: isValidLocal, source: 'local' };
+        }
+
+        async function handleAdminLoginSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const errEl = document.getElementById('adminLoginError');
+            const btn = document.getElementById('adminLoginSubmitBtn');
+            const password = input.value.trim();
+
+            if (!password) return;
+
+            errEl.classList.add('hidden');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengesahkan...</span>';
+
+            const check = await verifyAdminPasswordWithSheet(password);
+
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+
+            if (check.valid) {
+                isAdminAuthenticated = true;
+                const lockIcon = document.getElementById('adminModeLockIcon');
+                if (lockIcon) lockIcon.className = 'fa-solid fa-chart-pie';
+                closeAdminLoginModal();
+                switchMode('admin');
+                showToast(
+                    check.source === 'sheet'
+                        ? 'Pengesahan berjaya melalui Google Sheet. Selamat datang ke Mod Admin!'
+                        : 'Pengesahan berjaya. Selamat datang ke Mod Admin!',
+                    'success'
+                );
+            } else {
+                errEl.querySelector('span').textContent = 'Kata laluan salah! Sila cuba lagi.';
+                errEl.classList.remove('hidden');
+                input.select();
+            }
+        }
+
+        function lockAdminMode() {
+            isAdminAuthenticated = false;
+            const lockIcon = document.getElementById('adminModeLockIcon');
+            if (lockIcon) lockIcon.className = 'fa-solid fa-lock text-usim-gold';
+            switchMode('user');
+            showToast('Mod Admin telah dikunci semula.', 'info');
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('currentAdminPwdInput').value = '';
+            document.getElementById('newAdminPwdInput').value = '';
+            document.getElementById('confirmNewAdminPwdInput').value = '';
+            const modal = document.getElementById('changePasswordModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeChangePasswordModal() {
+            const modal = document.getElementById('changePasswordModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleChangePasswordSubmit(event) {
+            event.preventDefault();
+            const currentPassword = document.getElementById('currentAdminPwdInput').value.trim();
+            const newPassword = document.getElementById('newAdminPwdInput').value.trim();
+            const confirmPassword = document.getElementById('confirmNewAdminPwdInput').value.trim();
+
+            if (newPassword !== confirmPassword) {
+                showToast('Kata laluan baharu dan pengesahan tidak sepadan.', 'error');
+                return;
+            }
+
+            if (newPassword.length < 4) {
+                showToast('Kata laluan baharu mestilah sekurang-kurangnya 4 aksara.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('saveNewPwdBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+
+            if (gasWebAppUrl) {
+                const res = await pushActionToGoogleSheet({
+                    action: 'updateAdminPassword',
+                    currentPassword,
+                    newPassword
+                });
+
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+
+                if (!res.ok) {
+                    if (res.error && res.error.includes('No. Staf')) {
+                        showToast('Sila kemaskini kod Code.gs di Google Apps Script anda dahulu untuk menyokong penukaran kata laluan.', 'warning');
+                    } else {
+                        showToast(`Gagal menukar kata laluan di Google Sheet: ${res.error}`, 'error');
+                    }
+                    return;
+                }
+
+                cachedAdminPassword = newPassword;
+                localStorage.setItem(ADMIN_PWD_CACHE_KEY, newPassword);
+                closeChangePasswordModal();
+                showToast('Kata laluan Admin berjaya dikemaskini di dalam Google Sheet!', 'success');
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+
+                if (currentPassword !== cachedAdminPassword) {
+                    showToast('Kata laluan semasa tidak tepat.', 'error');
+                    return;
+                }
+                cachedAdminPassword = newPassword;
+                localStorage.setItem(ADMIN_PWD_CACHE_KEY, newPassword);
+                closeChangePasswordModal();
+                showToast('Kata laluan Admin dikemaskini secara tempatan (sambung Google Sheet untuk simpanan awan).', 'info');
             }
         }
 
@@ -1168,16 +1172,19 @@
             const str = String(dateVal).trim();
             if (!str) return '';
 
+            // Format YYYY-MM-DD atau ISO timestamp (cth: 2024-02-01T00:00:00.000Z)
             const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
             if (isoMatch) {
                 return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
             }
 
+            // Format DD/MM/YYYY atau DD-MM-YYYY
             const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (dmyMatch) {
                 return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
             }
 
+            // Cuba parse menggunakan objek Date jika format lain
             const parsed = new Date(str);
             if (!isNaN(parsed.getTime())) {
                 const y = parsed.getFullYear();
@@ -1187,16 +1194,6 @@
             }
 
             return '';
-        }
-
-        function formatDisplayDMY(dateVal) {
-            const iso = normalizeToInputDate(dateVal);
-            if (!iso) return dateVal || '-';
-            const parts = iso.split('-');
-            if (parts.length === 3) {
-                return `${parts[2]}-${parts[1]}-${parts[0]}`;
-            }
-            return iso;
         }
 
         function parseLocalDate(dateStr) {
@@ -1468,16 +1465,12 @@
         async function handleFormSubmit(event) {
             event.preventDefault();
 
-            if (!currentUserAuth) {
-                showToast('Sila tunggu sambungan awan selesai sebelum menyimpan data.', 'warning');
-                return;
-            }
-
             const currentUser = document.getElementById('currentUserInput').value.trim() || 'Pengguna Tidak Dinamakan';
             const recordId = document.getElementById('recordId').value;
             const noStaf = document.getElementById('noStaf').value.trim().toUpperCase();
             const namaStaf = document.getElementById('namaStaf').value.trim().toUpperCase();
 
+            // Semak jika No. Staf sudah wujud semasa pendaftaran baharu
             const duplicate = staffRecords.find(r => r.noStaf === noStaf && r.id !== recordId);
             if (duplicate) {
                 showToast(`No. Staf ${noStaf} (${duplicate.namaStaf}) sudah wujud! Sila guna carian "Muat Rekod" untuk kemaskini.`, 'error');
@@ -1523,42 +1516,46 @@
                 warganegara: finalWarganegara,
                 courses: coursesData,
                 updatedBy: currentUser,
-                updatedAt: nowStr,
-                sortTimestamp: Date.now()
+                updatedAt: nowStr
             };
 
             const submitBtn = event.target.querySelector('button[type="submit"]');
             const origBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan ke Sheet & Awan...</span>';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
 
-            try {
-                await backupRecordToDualStorage(payload);
-
-                if (gasWebAppUrl) {
-                    const cloudRes = await pushActionToGoogleSheet({ action: 'save', record: payload });
-                    if (!cloudRes.ok) {
-                        showToast(`Rekod disandarkan di Dwi-Storan Awan, namun gagal ke Google Sheet (${cloudRes.error}).`, 'warning');
-                    } else {
-                        showToast(
-                            recordId
-                                ? `Rekod ${namaStaf} (${noStaf}) berjaya dikemaskini di Google Sheet & Dwi-Storan!`
-                                : `Rekod baharu ${namaStaf} (${noStaf}) disimpan ke Google Sheet & Dwi-Storan!`,
-                            'success'
-                        );
-                    }
-                } else {
-                    showToast(`Rekod ${namaStaf} (${noStaf}) disimpan ke Dwi-Storan Awan (Sila set URL Google Sheet).`, 'success');
+            if (gasWebAppUrl) {
+                const cloudRes = await pushActionToGoogleSheet({ action: 'save', record: payload });
+                if (!cloudRes.ok) {
+                    showToast(`Amaran: Gagal hantar ke Google Sheet (${cloudRes.error}). Rekod disimpan secara tempatan.`, 'warning');
                 }
-
-                resetFormToNew();
-            } catch (err) {
-                console.error('Submit Error:', err);
-                showToast('Ralat semasa menyimpan data: ' + err.message, 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = origBtnHtml;
             }
+
+            if (recordId) {
+                const idx = staffRecords.findIndex(r => r.id === recordId);
+                if (idx !== -1) staffRecords[idx] = payload;
+                showToast(
+                    gasWebAppUrl
+                        ? `Rekod ${namaStaf} (${noStaf}) berjaya dikemaskini di Google Sheet!`
+                        : `Rekod bagi ${namaStaf} (${noStaf}) berjaya dikemaskini!`,
+                    'success'
+                );
+            } else {
+                staffRecords.unshift(payload);
+                showToast(
+                    gasWebAppUrl
+                        ? `Rekod baharu ${namaStaf} (${noStaf}) berjaya disimpan ke Google Sheet!`
+                        : `Rekod baharu bagi ${namaStaf} (${noStaf}) berjaya disimpan!`,
+                    'success'
+                );
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+
+            saveToStorage();
+            resetFormToNew();
+            renderAdminDashboard();
         }
 
         function loadExistingStaffBySearch() {
@@ -1673,6 +1670,7 @@
         }
 
         function renderAdminDashboard() {
+            // 1. Kira KPI Keseluruhan
             const totalStaff = staffRecords.length;
             let sumPct = 0;
             let completedAll = 0;
@@ -1705,6 +1703,7 @@
             document.getElementById('kpiPhase2').textContent = phase2;
             document.getElementById('kpiPhase3').textContent = phase3;
 
+            // 2. Tapis & Papar Jadual Utama Staf
             const searchQ = document.getElementById('adminSearchInput').value.trim().toUpperCase();
             const deptFilter = document.getElementById('adminFilterDept').value;
             const statusFilter = document.getElementById('adminFilterStatus').value;
@@ -1734,13 +1733,13 @@
                 tbody.innerHTML = filtered.map((rec, idx) => {
                     const stats = getStaffCourseStats(rec);
                     const dur = computeDurationDetails(rec.tarikhLaporDiri);
-                    const cleanLaporDiri = formatDisplayDMY(rec.tarikhLaporDiri);
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3.5 px-4 font-medium text-slate-500">${idx + 1}</td>
                             <td class="py-3.5 px-4">
-                                <div class="font-bold text-slate-900 text-xs sm:text-sm">${rec.namaStaf}</div>
-                                <div class="text-xs font-semibold text-usim-teal">${rec.noStaf} <span class="text-slate-400 font-normal">• ${rec.tarafJawatan}</span></div>
+                                <div class="text-xs font-bold text-usim-navy">${rec.noStaf}</div>
+                                <div class="text-xs font-semibold text-slate-800">${rec.namaStaf}</div>
+                                <div class="text-[11px] text-slate-400">${rec.tarafJawatan} • ${rec.statusPerkhidmatan || 'AKTIF'}</div>
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 mb-0.5">${rec.jabatanHakiki}</span>
@@ -1748,8 +1747,8 @@
                                 <div class="text-[11px] text-slate-400">${rec.bidang}</div>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <div class="text-xs font-bold text-slate-800">${cleanLaporDiri}</div>
-                                <div class="text-xs text-usim-teal font-medium mt-0.5">${dur.text || '-'}</div>
+                                <div class="text-xs font-bold text-slate-800">${normalizeToInputDate(rec.tarikhLaporDiri) || rec.tarikhLaporDiri || '-'}</div>
+                                <div class="text-xs text-usim-teal font-medium mt-0.5">${dur.text}</div>
                             </td>
                             <td class="py-3.5 px-4 w-44">
                                 <div class="flex items-center justify-between text-xs mb-1">
@@ -1763,7 +1762,7 @@
                             <td class="py-3.5 px-4">
                                 ${stats.statusObj.isCompleted
                                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${stats.statusObj.badgeClass}"><i class="fa-solid fa-certificate text-emerald-600"></i> ${stats.statusObj.label}</span>`
-                                    : `<span class="text-xs text-slate-400">-</span>`
+                                    : `<span class="text-xs text-slate-400">Dalam Proses</span>`
                                 }
                             </td>
                             <td class="py-3.5 px-4">
@@ -1783,6 +1782,7 @@
                 }).join('');
             }
 
+            // 3. Papar Rumusan 16 Kursus
             renderCourseSummaryMatrix();
         }
 
@@ -1842,6 +1842,7 @@
                 return;
             }
 
+            // Pengepala mengikut urutan kolum B hingga AF dalam KK4 - Clean.xlsx
             const headers = [
                 'BIL.', 'NO. STAF', 'NAMA', 'JAWATAN HAKIKI', 'JABATAN HAKIKI', 'BIDANG', 'TARAF JAWATAN',
                 'TARIKH LAPOR DIRI', 'TEMPOH PERKHIDMATAN', 'TARIKH LAHIR', 'UMUR', 'STATUS PERKHIDMATAN', 'JANTINA', 'WARGANEGARA',
@@ -1885,6 +1886,7 @@
                 ];
             });
 
+            // Baris Rumusan (Membaiki Baris 12 & 13 Excel Asal)
             const hadirSummaryRow = new Array(14).fill('');
             hadirSummaryRow[2] = 'JUMLAH HADIR / DIKECUALIKAN';
             const belumSummaryRow = new Array(14).fill('');
@@ -1912,6 +1914,7 @@
                 belumSummaryRow
             ].map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 
+            // Tambah UTF-8 BOM supaya Excel membaca aksara dengan sempurna
             const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -1957,39 +1960,28 @@
             if (!rec) return;
             openConfirmModal(
                 'Padam Rekod Staf?',
-                `Adakah anda pasti mahu memadam rekod bagi ${rec.namaStaf} (${rec.noStaf})? Tindakan ini akan memadam rekod daripada Google Sheet dan Dwi-Storan Awan.`,
+                `Adakah anda pasti mahu memadam rekod bagi ${rec.namaStaf} (${rec.noStaf})? Tindakan ini akan memadam rekod daripada sistem dan Google Sheet.`,
                 async () => {
                     if (gasWebAppUrl) {
                         await pushActionToGoogleSheet({ action: 'delete', id: rec.id, noStaf: rec.noStaf });
                     }
-                    await deleteRecordFromDualStorage(rec.id);
-                    showToast(`Rekod ${rec.noStaf} telah dipadam daripada sistem & Google Sheet.`, 'info');
+                    staffRecords = staffRecords.filter(r => r.id !== id);
+                    saveToStorage();
+                    renderAdminDashboard();
+                    showToast(`Rekod ${rec.noStaf} telah dipadam.`, 'info');
                 }
             );
         }
 
         function clearAllRecordsPrompt() {
             openConfirmModal(
-                'Kosongkan Semua Rekod di Awan?',
-                'Semua rekod staf dalam pangkalan data awan akan dipadamkan supaya anda boleh mula dari sifar. Teruskan?',
-                async () => {
-                    const delPromises = staffRecords.map(r => deleteRecordFromDualStorage(r.id));
-                    await Promise.all(delPromises);
-                    showToast('Semua rekod di Dwi-Storan Awan telah dikosongkan.', 'info');
-                }
-            );
-        }
-
-        function restoreSampleData() {
-            openConfirmModal(
-                'Muat Semula Data Contoh ke Awan?',
-                'Ini akan menambah 5 rekod contoh staf akademik USIM ke dalam pangkalan data awan untuk tujuan demonstrasi.',
-                async () => {
-                    const samplePromises = SAMPLE_RECORDS.map((r, idx) =>
-                        backupRecordToDualStorage({ ...r, sortTimestamp: Date.now() - idx })
-                    );
-                    await Promise.all(samplePromises);
-                    showToast('5 rekod contoh berjaya dimuat naik ke Dwi-Storan Awan.', 'success');
+                'Kosongkan Semua Rekod?',
+                'Semua rekod staf dalam jadual akan dipadamkan supaya anda boleh mula memasukkan data sebenar dari sifar. Teruskan?',
+                () => {
+                    staffRecords = [];
+                    saveToStorage();
+                    renderAdminDashboard();
+                    showToast('Semua rekod telah dikosongkan.', 'info');
                 }
             );
         }
@@ -2025,31 +2017,6 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
-
-        // Dedahkan fungsi ke skop global window supaya atribut onclick/onchange HTML berfungsi dalam type="module"
-        Object.assign(window, {
-            openSheetConfigModal,
-            closeSheetConfigModal,
-            saveGoogleSheetUrl,
-            disconnectGoogleSheet,
-            syncFromGoogleSheet,
-            switchMode,
-            calculateServiceAndAge,
-            toggleCustomWarganegara,
-            onCourseCheckboxChange,
-            onCourseCovidChange,
-            toggleAllCourses,
-            handleFormSubmit,
-            loadExistingStaffBySearch,
-            loadRecordIntoForm,
-            resetFormToNew,
-            renderAdminDashboard,
-            renderCourseSummaryMatrix,
-            exportToExcelCSV,
-            deleteRecordPrompt,
-            clearAllRecordsPrompt,
-            restoreSampleData
-        });
 
         // Mulakan aplikasi
         window.addEventListener('DOMContentLoaded', initApp);
