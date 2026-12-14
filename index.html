@@ -271,8 +271,8 @@
                                 <option value="Tetap" selected>Tetap</option>
                                 <option value="Percubaan">Percubaan</option>
                                 <option value="Contract of Service">Contract of Service</option>
-                                <option value="Contract of Service (2.0)">Contract of Service (2.0)</option>
-                                <option value="Contract of Service (3.0)">Contract of Service (3.0)</option>
+                                <option value="Contract of Service (SLaK 2.0)">Contract of Service (SLaK 2.0)</option>
+                                <option value="Contract of Service (SLaK 3.0)">Contract of Service (SLaK 3.0)</option>
                             </select>
                         </div>
 
@@ -530,6 +530,39 @@
                 </div>
             </div>
 
+            <!-- Analisis Rumusan 16 Kursus (Membaiki Baris 12-14 Excel Asal) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold text-slate-800">Rumusan Kehadiran Mengikut Kursus (Baris 12–14 Excel)</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-teal-100 text-usim-teal">AUTO-KIRA</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan bilangan <strong>HADIR</strong> vs <strong>BELUM HADIR</strong> bagi kesemua 16 modul mengikut PTJ penganjur.</p>
+                    </div>
+
+                    <!-- Penapis PTJ Penganjur -->
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-600">Penganjur:</label>
+                        <select id="adminFilterOrganizer" onchange="renderCourseSummaryMatrix()" class="px-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="ALL">Semua PTJ Penganjur</option>
+                            <option value="Jabatan Pendaftar">Jabatan Pendaftar</option>
+                            <option value="CETL">CETL</option>
+                            <option value="PPA">PPA</option>
+                            <option value="PPPI">PPPI</option>
+                            <option value="Pusat Penerbit">Pusat Penerbit</option>
+                            <option value="SCIROSH">SCIROSH</option>
+                            <option value="SDEC">SDEC</option>
+                            <option value="PLIMJI">PLIMJI</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="courseSummaryGrid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Kad Statistik 16 Kursus Dijana oleh JS -->
+                </div>
+            </div>
+
             <!-- Jadual Utama Rekod Staf (LAMPIRAN II) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -585,39 +618,6 @@
                             <!-- Dijana oleh JS -->
                         </tbody>
                     </table>
-                </div>
-            </div>
-
-            <!-- Analisis Rumusan 16 Kursus (Membaiki Baris 12-14 Excel Asal) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-base font-bold text-slate-800">Rumusan Kehadiran Mengikut Kursus (Baris 12–14 Excel)</h3>
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-teal-100 text-usim-teal">AUTO-KIRA</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan bilangan <strong>HADIR</strong> vs <strong>BELUM HADIR</strong> bagi kesemua 16 modul mengikut PTJ penganjur.</p>
-                    </div>
-
-                    <!-- Penapis PTJ Penganjur -->
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-semibold text-slate-600">Penganjur:</label>
-                        <select id="adminFilterOrganizer" onchange="renderCourseSummaryMatrix()" class="px-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
-                            <option value="ALL">Semua PTJ Penganjur</option>
-                            <option value="Jabatan Pendaftar">Jabatan Pendaftar</option>
-                            <option value="CETL">CETL</option>
-                            <option value="PPA">PPA</option>
-                            <option value="PPPI">PPPI</option>
-                            <option value="Pusat Penerbit">Pusat Penerbit</option>
-                            <option value="SCIROSH">SCIROSH</option>
-                            <option value="SDEC">SDEC</option>
-                            <option value="PLIMJI">PLIMJI</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="courseSummaryGrid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Kad Statistik 16 Kursus Dijana oleh JS -->
                 </div>
             </div>
 
