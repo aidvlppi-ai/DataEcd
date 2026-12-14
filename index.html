@@ -1658,6 +1658,34 @@
         // =========================================================================
         // 8. MOD ADMIN: DASHBOARD PEMANTAUAN, JADUAL & RUMUSAN 16 KURSUS
         // =========================================================================
+        const OFFICIAL_DEPT_CODES = ['FST', 'FSU', 'FEM', 'FPQS', 'FKAB', 'FPSK', 'FPg', 'FKP', 'FPBU', 'KPI', 'PPT', 'TAMHIDI'];
+
+        function normalizeDeptCode(rawDept) {
+            if (!rawDept) return '';
+            const clean = String(rawDept).trim();
+            const upper = clean.toUpperCase();
+
+            // Padankan terus dengan senarai kod rasmi dalam dropdown
+            const exactMatch = OFFICIAL_DEPT_CODES.find(code => code.toUpperCase() === upper);
+            if (exactMatch) return exactMatch;
+
+            // Pemetaan jika dalam Google Sheet tertulis nama penuh fakulti/pusat
+            if (upper.includes('SAINS DAN TEKNOLOGI')) return 'FST';
+            if (upper.includes('SYARIAH')) return 'FSU';
+            if (upper.includes('EKONOMI')) return 'FEM';
+            if (upper.includes('QURAN')) return 'FPQS';
+            if (upper.includes('KEJURUTERAAN')) return 'FKAB';
+            if (upper.includes('PERUBATAN')) return 'FPSK';
+            if (upper.includes('PERGIGIAN')) return 'FPg';
+            if (upper.includes('KEPIMPINAN')) return 'FKP';
+            if (upper.includes('BAHASA')) return 'FPBU';
+            if (upper.includes('PERMATA INSAN')) return 'KPI';
+            if (upper.includes('PENGAJIAN TERAS')) return 'PPT';
+            if (upper.includes('TAMHIDI')) return 'TAMHIDI';
+
+            return '';
+        }
+
         function getStaffCourseStats(record) {
             let attendedCount = 0;
             let totalHours = 0;
@@ -1683,7 +1711,8 @@
             const depts = new Set();
 
             staffRecords.forEach(rec => {
-                depts.add(rec.jabatanHakiki);
+                const matchedDept = normalizeDeptCode(rec.jabatanHakiki);
+                if (matchedDept) depts.add(matchedDept);
                 const stats = getStaffCourseStats(rec);
                 sumPct += stats.pct;
                 if (stats.attendedCount === 16) completedAll++;
@@ -1698,7 +1727,7 @@
             const avgCompliance = totalStaff > 0 ? Math.round(sumPct / totalStaff) : 0;
 
             document.getElementById('kpiTotalStaff').textContent = totalStaff;
-            document.getElementById('kpiBreakdownDept').textContent = totalStaff > 0 ? `Melibatkan ${depts.size} Fakulti / Pusat` : 'Tiada rekod lagi';
+            document.getElementById('kpiBreakdownDept').textContent = totalStaff > 0 ? `Melibatkan ${depts.size} daripada ${OFFICIAL_DEPT_CODES.length} Fakulti / Pusat` : 'Tiada rekod lagi';
             document.getElementById('kpiAvgCompliance').textContent = `${avgCompliance}%`;
             document.getElementById('kpiComplianceBar').style.width = `${avgCompliance}%`;
             document.getElementById('kpiCompletedAll').textContent = completedAll;
@@ -1714,7 +1743,8 @@
 
             const filtered = staffRecords.filter(rec => {
                 const matchSearch = !searchQ || rec.noStaf.includes(searchQ) || rec.namaStaf.includes(searchQ) || rec.bidang.toUpperCase().includes(searchQ);
-                const matchDept = deptFilter === 'ALL' || rec.jabatanHakiki === deptFilter;
+                const normalizedRecDept = normalizeDeptCode(rec.jabatanHakiki) || rec.jabatanHakiki;
+                const matchDept = deptFilter === 'ALL' || normalizedRecDept === deptFilter;
                 const stats = getStaffCourseStats(rec);
                 const matchStatus =
                     statusFilter === 'ALL' ||
