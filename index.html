@@ -1704,6 +1704,7 @@
             let sumPct = 0;
             let completedAll = 0;
             let inProgress = 0;
+            let notStarted = 0;
             let phase1 = 0, phase2 = 0, phase3 = 0;
             const officialDeptsFound = new Set();
 
@@ -1717,6 +1718,7 @@
                 sumPct += stats.pct;
                 if (stats.attendedCount === 16) completedAll++;
                 else if (stats.attendedCount > 0) inProgress++;
+                else notStarted++;
 
                 const dur = computeDurationDetails(rec.tarikhLaporDiri);
                 if (dur.totalMonths <= 12) phase1++;
@@ -1733,7 +1735,7 @@
             document.getElementById('kpiAvgCompliance').textContent = `${avgCompliance}%`;
             document.getElementById('kpiComplianceBar').style.width = `${avgCompliance}%`;
             document.getElementById('kpiCompletedAll').textContent = completedAll;
-            document.getElementById('kpiInProgressText').textContent = `${inProgress} staf masih dalam proses`;
+            document.getElementById('kpiInProgressText').textContent = `${inProgress} dalam proses • ${notStarted} belum mula (0/16)`;
             document.getElementById('kpiPhase1').textContent = phase1;
             document.getElementById('kpiPhase2').textContent = phase2;
             document.getElementById('kpiPhase3').textContent = phase3;
